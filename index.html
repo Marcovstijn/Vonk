@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Vonk platformgame</title>
 <meta name="claude:search" content="Vonk is a 3D open-world platform game for a phone held sideways, played with two thumbs or a keyboard. The player guides a small fluffy lantern moth through five lands of fire, water, earth, air and electricity, changes element at any moment, levels each element, spends skill points, collects crystals and beats a boss in every land. Dutch text, glowing storybook look. Also: 3D platformer, action adventure, mascot platformer, elemental game, mobile game.">
+<meta name="vonk-version" content="10">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800;900&family=Grenze+Gotisch:wght@700;900&display=swap">
 <style>
@@ -39,6 +40,7 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
   <p>De vuurtoren is uit. Wissel tussen vijf elementen, versla vijf bazen en breng het licht terug.</p>
   <div><button class="go" id="play" disabled>Laden…</button><button class="alt" id="fresh" hidden>Opnieuw beginnen</button></div>
   <small id="keys">Linkerduim stuurt, rechterduim springt en gebruikt powers</small>
+  <span id="ver"></span>
 </section>
 <style>
 #hud{position:absolute;inset:0;pointer-events:none}
@@ -178,11 +180,13 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
 <div class="card" id="win" hidden><div><h2>Het licht brandt!</h2><p id="wt"></p><dl><dt>Level</dt><dd id="wV"></dd><dt>Typelevels samen</dt><dd id="wF"></dd><dt>Druppels</dt><dd id="wD"></dd><dt>Tijd</dt><dd id="wT"></dd></dl><button class="go" id="again">Nog een keer</button></div></div>
 </div>
 <style>
+#ver{position:absolute;right:16px;bottom:10px;font-size:14px;text-shadow:0 1px 4px #0d3440}#upd{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:9;min-height:46px;padding:8px 22px;border-radius:10px;background:linear-gradient(#ffeaa8,#e8a92e);color:#2a1406;font-weight:900;font-size:17px;box-shadow:0 0 0 2px #1a1208,0 0 0 4px #f7dc94,0 4px 14px #000a}
 #turn{position:absolute;inset:0;background:#0d3440;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
 #turn h2{margin:0;font-weight:900;font-size:36px;line-height:1.05;color:#fff1cf}#turn p{margin:0 0 10px;font-size:17px;max-width:18em}
 #turn svg{width:170px;animation:tn 2.4s ease-in-out infinite}@keyframes tn{0%,20%{transform:none}60%,100%{transform:rotate(-90deg)}}
 #turn .alt{background:#ff7a5c;color:#33120b}
 </style>
+<button id="upd" hidden>Nieuwe versie, tik om te verversen</button>
 <div id="turn" hidden><svg viewBox="0 0 170 170"><rect x="50" y="15" width="70" height="140" rx="13" fill="#fff1cf"/><rect x="56" y="24" width="58" height="122" rx="6" fill="#f59a78"/><circle cx="85" cy="85" r="15" fill="#ffc64d"/><path d="M85 85C50 40 55 110 85 85C120 40 115 110 85 85" fill="#b83a26"/></svg><h2>Draai je telefoon</h2><p>Vonk speel je liggend, met twee duimen.</p><button class="alt" id="force">Mijn scherm draait niet mee</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -990,6 +994,9 @@ function nav(){const D=(x,z)=>hypot(x-P.x,z-P.z);let q,txt;
  const a=Math.atan2(q.x-P.x,-(q.z-P.z))+camYaw;$('arr').setAttribute('transform',`rotate(${(a*180/PI).toFixed(0)} 12 12)`);$('nt').textContent=txt+(txt.includes('/')?'':' '+Math.round(D(q.x,q.z))+' m')}
 const mmss=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0');
 function showWin(){let best=0;try{best=+localStorage.getItem('vonk3-best')||0;if(!best||time<best)localStorage.setItem('vonk3-best',time)}catch(e){}$('wt').textContent=!best?'De eerste keer gehaald.':time<best?'Nieuw record!':'Je record staat op '+mmss(best)+'.';$('wV').textContent=P.G.l;$('wF').textContent=RING.map(e=>P.T[e].l).reduce((a,b)=>a+b);$('wD').textContent=nD;$('wT').textContent=mmss(time);$('win').hidden=false}
+
+/* shows the version, and offers a refresh when the browser still holds an old copy */
+{const v=+document.querySelector('meta[name=vonk-version]').content;$('ver').textContent='Versie '+v;const look=async()=>{if(!location.hostname.endsWith('github.io')&&location.hostname!=='localhost')return;try{const t=await(await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),n=+(t.match(/name="vonk-version" content="(\d+)"/)||[])[1];if(n>v){$('upd').hidden=false;$('upd').onclick=()=>{save2();location.replace(location.pathname+'?v='+n)}}}catch(e){}};const save2=()=>{if(mode!=='title'&&mode!=='win')save()};look();document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
 /* ---------- controls ---------- */
 const doJump=()=>{P.buf=.14};
 const press=i=>use(i),release=()=>{};
