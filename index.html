@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Vonk platformgame</title>
 <meta name="claude:search" content="Vonk is a 3D open-world platform game for a phone held sideways, played with two thumbs or a keyboard. The player guides a small fluffy lantern moth through five lands of fire, water, earth, air and electricity, changes element at any moment, levels each element, spends skill points, collects crystals and beats a boss in every land. Dutch text, glowing storybook look. Also: 3D platformer, action adventure, mascot platformer, elemental game, mobile game.">
-<meta name="vonk-version" content="15">
+<meta name="vonk-version" content="16">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800;900&family=Grenze+Gotisch:wght@700;900&display=swap">
 <style>
@@ -696,8 +696,8 @@ const foe=(x,z,r,k,hp,el)=>{const big=k==='b'||k==='B',bg=big?bossG(el,k==='B'):
 REG.forEach((r,k)=>[[-9,4,'n'],[-7,-3.500,'n'],[-1,5.500,'s'],[-2,-8,'g'],[3,-5,'n'],[2,9,'s'],[-3,1,'g'],[-11,8,'n'],[7,-13,'n'],[14,2,'s'],[6,14,'g']].forEach(([d,s,t])=>foe(...loc(k,d,s),3.500,t,t==='s'?4:3,r.el)));
 REG.forEach((r,k)=>TRAIL[k].forEach((p,i)=>{for(const[a,q,t]of[[[.6,.55,'n'],[2.7,.5,'s'],[4.6,.55,'n']],[[.3,.5,'g'],[2.2,.55,'n'],[4.2,.5,'n']],[[1,.72,'s'],[3.4,.7,'g'],[5.2,.7,'n']],[[.8,.5,'n'],[2.6,.55,'g'],[4.4,.55,'s'],[5.6,.5,'n']],[[2.4,.55,'g'],[5.4,.55,'s']]][i])foe(p.x+cos(a+k)*p.r*q,p.z+sin(a+k)*p.r*q,2.400,t,t==='s'?5:4,r.el)}));
 const BN={v:'Blakerik',l:'Suizebol',a:'Keienkop',e:'Kraakvolt',w:'Kolkaert'};
-const bosses=REG.map((r,k)=>{const f=foe(r.arena.x,r.arena.z,7,'b',95,r.el);Object.assign(f,{boss:1,rad:1.900,sc:2.900,reg:k,name:BN[r.el]});return f});
-const fin=foe(10,-7.500,9,'B',190,'v');Object.assign(fin,{boss:2,rad:2.300,sc:3.500,name:'De Grote Doffer'});for(const b of[...bosses,fin])b.on=b.g.visible=false;let boss=null;
+const bosses=REG.map((r,k)=>{const f=foe(r.arena.x,r.arena.z,7,'b',85,r.el);Object.assign(f,{boss:1,rad:1.900,sc:2.900,reg:k,name:BN[r.el]});return f});
+const fin=foe(10,-7.500,9,'B',165,'v');Object.assign(fin,{boss:2,rad:2.300,sc:3.500,name:'De Grote Doffer'});for(const b of[...bosses,fin])b.on=b.g.visible=false;let boss=null;
 /* bouncy cap */
 const cap=new T.Group(),CP={x:0,z:0,y:.5};{const b=new Batch();b.add(new T.CylinderGeometry(.5,.8,1,16),M(0,.45,0),(x,y)=>mix(C('#e9b9a0'),C('#fff0d8'),y+.5));b.add(new T.SphereGeometry(1,28,14,0,PI*2,0,PI*.55),M(0,.8,0,1.700,.62,1.700),(x,y,z)=>{const a=Math.atan2(z,x);return sin(a*6)*sin(y*8)>.5?C('#fff3d6'):mix(C('#1c8f8c'),C('#7ff0d0'),y)});cap.add(b.mesh(matS));cap.position.set(CP.x,CP.y,CP.z);scene.add(cap)}
 
@@ -708,7 +708,7 @@ const bar=new T.Group();{const b=new Batch();b.add(cyl,M(0,-.1,0,.55,1.300,.55),
 /* more sweeping logs, halfway each road */
 const BARS=[{x:IE.x,y:IE.y,z:IE.z,m:bar,v:1.250}];REG.forEach((r,k)=>{const p=TRAIL[k][2],m=bar.clone();m.position.set(p.x,p.y+.3,p.z);scene.add(m);BARS.push({x:p.x,y:p.y,z:p.z,m,v:k%2?-1.350:1.350});solid(p.x,p.z,.6,p.y,1.300)});
 /* things for the backpack */
-const BAG={ster:['Sterrenstof','#ffd23d','9 tellen onkwetsbaar'],reus:['Reuzennectar','#ff7f9a','13 tellen reusachtig'],hart:['Levenselixer','#ff5a5a','15% leven erbij'],zaad:['Groeizaad','#7fd04a','200 exp voor je type']},items=[];
+const BAG={ster:['Sterrenstof','#ffd23d','9 tellen onkwetsbaar'],reus:['Reuzennectar','#ff7f9a','13 tellen reusachtig'],hart:['Levenselixer','#ff5a5a','15% leven erbij'],zaad:['Groeizaad','#7fd04a','400 exp voor je type']},items=[];
 const starS=new T.Shape();for(let i=0;i<10;i++){const a=i/10*PI*2+PI/2,r=i%2?.22:.5;starS[i?'lineTo':'moveTo'](cos(a)*r,sin(a)*r)}
 const item=(k,x,z)=>{const y=groundAt(x,z).h,g=new T.Group(),c=BAG[k][1],m=em(c,c,.7);const o=mk(k==='ster'?new T.ExtrudeGeometry(starS,{depth:.14,bevelSize:.05,bevelThickness:.05,bevelSegments:2}):k==='reus'||k==='zaad'?sph:dropGeo,m,0,1.300,0,...(k==='reus'?[.38,.45,.38]:k==='hart'?[2.200,2.200,2.200]:k==='zaad'?[.28,.45,.28]:[1,1,1]),g),q=glow(c,3.200,.55);q.position.y=1.300;g.add(q);mk(new T.CylinderGeometry(.6,.75,.3,16),new T.MeshLambertMaterial({color:'#c9a98c'}),0,.1,0,1,1,1,g);g.position.set(x,y,z);scene.add(g);items.push({k,x,y,z,g,o,q,t:0})};
 item('ster',20.500,4);item('hart',-14,-12.500);REG.forEach((r,k)=>{item(['zaad','reus','zaad','ster','zaad'][k],...loc(k,4,-13));item('hart',...loc(k,0,12.500));item('hart',TRAIL[k][1].x+r.dx*5,TRAIL[k][1].z+r.dz*5);item(['ster','reus','ster','zaad','reus'][k],TRAIL[k][3].x+r.dx*6,TRAIL[k][3].z+r.dz*6);item('hart',TRAIL[k][4].x+r.dz*4.500,TRAIL[k][4].z-r.dx*4.500)});
@@ -757,7 +757,7 @@ eb:{n:'Vonkschot',e:'e',l:1,cd:.28,d:'Razendsnelle schoten',i:S('<path d="M3 12h
 ed:{n:'Flits',e:'e',l:1,cd:1.2,d:'Flits door vijanden heen',i:S('<path d="M4 6l7 6-7 6M12 6l7 6-7 6"/>')},
 ek:{n:'Bliksem',e:'e',l:3,cd:1.9,d:'Springt van vijand naar vijand',i:S(EI.e)},
 eo:{n:'Onweer',e:'e',l:6,cd:6.5,d:'Drie tellen lang slaat de bliksem in',i:S('<path d="M6 11a4 4 0 0 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6M13 9l-4 6h5l-3 6"/>')}};
-const MAXT=10,MAXG=20,need=l=>200+180*(l-1),gneed=l=>300+220*(l-1);
+const MAXT=10,MAXG=20,need=l=>450+450*(l-1),gneed=l=>700+550*(l-1);
 const SK={vl:['Vliegen','Extra vleugelslag in de lucht','<path d="M3 14c4-9 14-10 18-9-1 6-6 9-10 9 2 2 1 5-3 5-3 0-4-3-5-5z"/>'],kr:['Kracht','12% meer schade','<path d="M13 3l8 8-3 3-8-8zM10 9L3 16l5 5 7-7"/>'],ha:['Leven','20 extra leven','<path d="M12 20C4 14 2 11 4 7c2-3 6-3 8 0 2-3 6-3 8 0 2 4 0 7-8 13z"/>'],sn:['Snelheid','6% sneller lopen','<path d="M4 6l7 6-7 6M12 6l7 6-7 6"/>'],he:['Herladen','Powers 8% sneller klaar','<path d="M20 12a8 8 0 1 1-3-6M20 3v5h-5"/>'],ma:['Magneet','Pakt druppels van verder','<path d="M6 3v9a6 6 0 0 0 12 0V3h-4v9a2 2 0 0 1-4 0V3z"/>']};
 
 /* ---------- state ---------- */
@@ -803,7 +803,7 @@ function die(){if(P.dead)return;P.dead=1;tone(420,.7,'triangle',.22,70);fade(()=
 function breakPot(p){p.on=p.m.visible=false;shatter(p.x,p.y+.4,p.z,12,['#2b9a96','#f6d7a2','#d9523c']);hiss(.18,.5,2400);for(let i=0;i<3;i++){const a=i*2.100+rnd();drops.push({x:p.x+cos(a)*.7,y:p.y+.7,z:p.z+sin(a)*.7,el:p.el,on:true,dl:.25})}burst(p.x,p.y+.5,p.z,8,'#ffc64d',3,.35,.5)}
 function hitFoe(f,d,dx,dz,kb=7,o={}){let D=d;if(f.fly||f.inv>0||!f.on)return false;const m=mult(P.el,f.el);f.inv=.22;D=d*m*(f.fr>0?1.300:1)*(f.open>0?1.500:1);f.hp-=D;if(!o.up)gainUlt(f.boss?3.200:4.500);f.pop=1;const l=hypot(dx,dz)||1;if(!f.boss){f.kx=dx/l*kb;f.kz=dz/l*kb}if(o.fr)f.fr=max(f.fr,f.boss?.6:2.600);if(o.sn)f.sn=max(f.sn,f.boss?.5:1.500);word(max(1,Math.round(D*10)),m-1,f.x,f.y+(f.boss?f.sc*1.500:1.700),f.z);if(m!==1){if(m<1)once('zw',`${EN[P.el]} is zwak tegen ${EN[f.el].toLowerCase()}. Wissel van type!`)}tone(200*(m>1?1.500:1),.12,'square',.08,420);burst(f.x,f.y+.7,f.z,m>1?8:4,EC[P.el],4,.35,.4);E(3,f.x,f.y+(f.boss?f.sc*.8:.8),f.z,0,0,0,m>1?2.600:1.600,.3,EC[P.el],.18,{rot:rnd()*3});
  if(f.boss)$('bh').style.width=max(0,f.hp/f.mh*100)+'%';
- if(f.hp<=0){boom(f.x,f.y+.6,f.z,f.boss?6:1.500,f.el);if(!o.up)gainUlt(5);f.fly=.01;f.fr=f.sn=0;f.dead=26;f.v.set(dx/l*12,9,dz/l*12);hiss(.15,.45,900);shake=.15;for(let i=0;i<(f.boss?25:3);i++)drops.push({x:f.x+(rnd()-.5)*(f.boss?6:1.500),y:f.y+.8,z:f.z+(rnd()-.5)*(f.boss?6:1.500),el:f.el,on:true,dl:.4});
+ if(f.hp<=0){boom(f.x,f.y+.6,f.z,f.boss?6:1.500,f.el);if(!o.up)gainUlt(5);f.fly=.01;f.fr=f.sn=0;f.dead=60;f.v.set(dx/l*12,9,dz/l*12);hiss(.15,.45,900);shake=.15;for(let i=0;i<(f.boss?25:3);i++)drops.push({x:f.x+(rnd()-.5)*(f.boss?6:1.500),y:f.y+.8,z:f.z+(rnd()-.5)*(f.boss?6:1.500),el:f.el,on:true,dl:.4});
   if(f.boss){f.v.set(0,14,0);shake=1;boss=null;$('boss').hidden=true;if(f===fin){finDone=true;finT=1;jingle([0,4,7,12,16]);say('Gewonnen! Word vuur en steek de vuurkorf bij de toren aan.',8)}else{const r=REG[f.reg];r.boss=2;after(1.600,()=>gain(WPN[f.el]));P.bag.zaad++;showRegion(f.reg);jingle([0,4,7,12,16]);say(beaten()<5?`${f.name} verslagen! ${r.n} is vrij, en je krijgt zijn wapen.`:'Alle bazen verslagen. Ga terug naar de vuurtoren!',7)}addXp(f===fin?600:350);save()}
   else{const k=f.home.k;addXp(f.k==='n'?30:42);if(k>=0&&REG[k].kills<5){REG[k].kills++;ready(k);save()}}}return true}
 const nk=r=>r.kr.filter(Boolean).length,isReady=r=>r.boss===0&&nk(r)>=6&&r.kills>=5;
@@ -971,10 +971,10 @@ $('mb').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.k){const o=1-pickS;if(sl[o]===d.k){sl[o]=sl[pickS];if(powEl===P.el)P.cd[o]=0}sl[pickS]=d.k;if(powEl===P.el)P.cd[pickS]=0;tone(700,.15,'triangle',.18,1100);hud()}
  else if(d.sk){P.sp--;P.sk[d.sk]++;if(d.sk==='ha')P.hp+=20;jingle([0,7,12]);hud();save()}
  else if(d.bag==='hart'){P.bag.hart--;heal(maxHp()*.15);jingle([0,4,7]);save()}
- else if(d.bag){P.bag[d.bag]--;closePick();const k=d.bag;if(k==='ster'){P.ster=9;jingle([0,7,12,19]);say('9 tellen onkwetsbaar!')}if(k==='reus'){P.reus=13;jingle([-12,-5,0]);say('Reuzevonk! Spring om de grond te laten beven.')}if(k==='zaad')addXp(200);hud();return}
+ else if(d.bag){P.bag[d.bag]--;closePick();const k=d.bag;if(k==='ster'){P.ster=9;jingle([0,7,12,19]);say('9 tellen onkwetsbaar!')}if(k==='reus'){P.reus=13;jingle([-12,-5,0]);say('Reuzevonk! Spring om de grond te laten beven.')}if(k==='zaad')addXp(400);hud();return}
  drawMenu()};
 $('nope').onclick=closePick;$('me').onclick=()=>{audio();openMenu('type')};$('dr').onclick=()=>{audio();openMenu('skill')};
-function win(){if(mode!=='play')return;mode='win';winT=0;$('hud').hidden=true;tone(110,2,'triangle',.3,440);hiss(.8,.6,700);[0,4,7,12,16,19,24].forEach((n,i)=>tone(261.600*2**(n/12),.9,'triangle',.18,261.600*2**(n/12),.5+i*.13,1));burst(BZ.x,BZ.y+1.800,BZ.z,60,'#ffb347',7,.7,1.400);try{localStorage.removeItem('vonk3')}catch(e){}}
+let winSoon=0;function win(){if(mode==='ult'){winSoon=1;return}if(mode!=='play')return;mode='win';winT=0;$('hud').hidden=true;tone(110,2,'triangle',.3,440);hiss(.8,.6,700);[0,4,7,12,16,19,24].forEach((n,i)=>tone(261.600*2**(n/12),.9,'triangle',.18,261.600*2**(n/12),.5+i*.13,1));burst(BZ.x,BZ.y+1.800,BZ.z,60,'#ffb347',7,.7,1.400);try{localStorage.removeItem('vonk3')}catch(e){}}
 function camGoal(){const s=lerp(1,P.gs*fscale,.55),D=dist*s,c=cos(camPit),sy=sin(camYaw),cy=cos(camYaw);return[new V3(P.x+sy*c*D,camY+1.300*s+sin(camPit)*D,P.z+cy*c*D),new V3(P.x-sy*1.500,camY+1.300*s,P.z-cy*1.500)]}
 function snapCam(){const[a,b]=camGoal();cam.copy(a);look3.copy(b)}
 
@@ -987,6 +987,7 @@ function sim(dt){
  for(const p of CR)if(p.t>0){p.t+=dt;const m=p.mesh;if(p.t<.95){m.position.x=p.x+sin(p.t*70)*.05;m.rotation.z=sin(p.t*50)*.025}else{p.on=false;m.position.y-=(p.t-.95)*22*dt+dt*2;m.rotation.z+=dt*.8;if(p.t>2.600)m.visible=false;if(p.t>4){p.on=m.visible=true;p.t=0;m.position.set(p.x,p.y,p.z);m.rotation.z=0}}}
  for(const b of BARS)b.m.rotation.y+=dt*b.v;
  if(mode!=='play'||P.dead)return;
+ if(winSoon){winSoon=0;win();return}
  time+=dt;
  let ix=inp.x+(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),iy=inp.y+(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);const il=hypot(ix,iy);if(il>1){ix/=il;iy/=il}
  if(keys.KeyQ)camYaw+=2*dt;if(keys.KeyE)camYaw-=2*dt;if(!lookId&&iy<.6)camYaw-=ix*1.150*dt;
