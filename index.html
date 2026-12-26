@@ -70,6 +70,8 @@ h1{margin:0;font-weight:900;font-size:clamp(76px,34cqh,190px);line-height:.85;co
 #bJ{width:96px;height:96px;right:22px;bottom:22px;background:#ffc64de8}
 #bA{width:88px;height:88px;right:126px;bottom:14px}
 #bB{width:88px;height:88px;right:44px;bottom:126px}
+#adv{position:absolute;left:12px;top:84px;pointer-events:auto;display:flex;align-items:center;gap:9px;text-align:left;min-height:46px;max-width:230px;padding:5px 15px 5px 6px;border-radius:26px;background:#0d3440e6;font-size:13px;line-height:1.2;font-weight:600}#adv b{display:block;font-size:15px}#adv svg{flex:none;width:36px;height:36px;padding:6px;border-radius:50%;background:var(--w);color:#10262e}
+#adv.bad{background:#a5301fee;box-shadow:0 0 0 3px #fff1cf}#adv.good{pointer-events:none}
 #fade{position:absolute;inset:0;background:#0a2a34;opacity:0;pointer-events:none;transition:opacity .28s}
 .card{position:absolute;inset:0;display:grid;place-items:center;padding:10px;background:#0a334088}
 .card>div{background:#fff1cf;color:#26323a;border-radius:26px;padding:18px 24px 24px;width:min(430px,100%);text-align:center;box-shadow:0 8px 0 #0d3440}
@@ -118,6 +120,7 @@ h1{margin:0;font-weight:900;font-size:clamp(76px,34cqh,190px);line-height:.85;co
     <span><svg viewBox="0 0 24 24"><path d="M8 5h8l2 13H6z" fill="#ff7a5c"/><path d="M9 5a3 3 0 0 1 6 0M5 20h14" stroke="#fff6e2" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><b id="nL">0/5</b></span>
     <button id="men"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6e2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V4a3 3 0 0 1 6 0v2M5 20V11a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM8 21v-6h8v6M9 11h6"/></svg>Menu<em id="spb" hidden></em></button>
   </div>
+  <button id="adv" hidden></button>
   <div id="hint" role="status"></div><div id="ban"></div>
   <div id="stick"><div id="knob"></div></div>
   <button class="act" id="bB"></button><button class="act" id="bA"></button>
@@ -524,9 +527,9 @@ const save=()=>{try{localStorage.setItem('vonk3',JSON.stringify(state()))}catch(
 const fade=f=>{$('fade').style.opacity=1;setTimeout(()=>{f();$('fade').style.opacity=0},320)};
 const jingle=(a,g=.07,v=.16)=>a.forEach((n,i)=>tone(440*2**(n/12),.4,'triangle',v,440*2**(n/12),i*g,1));
 const pulse=()=>{$('men').classList.remove('new');void $('men').offsetWidth;$('men').classList.add('new')};
-/* growing: every point counts for one element and for the general level */
-function addXp(el,n,share=true){el=el||P.el;const add=(e,n)=>{const t=P.T[e];if(t.l>=MAXT)return;t.x+=n;while(t.l<MAXT&&t.x>=need(t.l)){t.x-=need(t.l);t.l++;const nw=Object.values(POW).find(p=>p.e===e&&p.l===t.l);banner(`${EN[e]} level ${t.l}`,nw?`Nieuwe power: ${nw.n}. Kies hem in het menu.`:e===P.el?'Je verandert een beetje mee':'Wissel van type om het te zien');jingle([0,4,7,12]);ring(P.x,P.y,P.z,5,EC[e],.7);burst(P.x,P.y+1,P.z,30,EC[e],6,.5,1);if(nw)pulse();if(e===P.el){if(stageOf(t.l)!==stageOf(t.l-1))pend=1;else setLook(e,t.l)}save()}if(t.l>=MAXT)t.x=0};
- add(el,n);if(share&&el!==P.el)add(P.el,Math.ceil(n/2));
+/* growing: points only go to the element Vonk is right now, and to the general level */
+function addXp(n){const el=P.el,add=(e,n)=>{const t=P.T[e];if(t.l>=MAXT)return;t.x+=n;while(t.l<MAXT&&t.x>=need(t.l)){t.x-=need(t.l);t.l++;const nw=Object.values(POW).find(p=>p.e===e&&p.l===t.l);banner(`${EN[e]} level ${t.l}`,nw?`Nieuwe power: ${nw.n}. Kies hem in het menu.`:'Je verandert een beetje mee');jingle([0,4,7,12]);ring(P.x,P.y,P.z,5,EC[e],.7);burst(P.x,P.y+1,P.z,30,EC[e],6,.5,1);if(nw)pulse();if(e===P.el){if(stageOf(t.l)!==stageOf(t.l-1))pend=1;else setLook(e,t.l)}save()}if(t.l>=MAXT)t.x=0};
+ add(el,n);
  const g=P.G;if(g.l<MAXG){g.x+=n;while(g.l<MAXG&&g.x>=gneed(g.l)){g.x-=gneed(g.l);g.l++;P.sp++;P.hp=maxHp();banner('Level '+g.l,'Je hebt een skillpunt. Kies een skill in het menu.');pulse();tab='skill';jingle([0,5,9,12,17]);ring(P.x,P.y,P.z,6,'#ffd36a',.8);save()}}hud()}
 let pend=0,tab='type';
 /* changing element: always possible */
@@ -547,8 +550,8 @@ function breakPot(p){p.on=p.m.visible=false;shatter(p.x,p.y+.4,p.z,12,['#2b9a96'
 function hitFoe(f,d,dx,dz,kb=7,o={}){if(f.fly||f.inv>0||!f.on)return false;const m=mult(P.el,f.el);f.inv=.22;f.hp-=d*m*(f.fr>0?1.300:1);f.pop=1;const l=hypot(dx,dz)||1;if(!f.boss){f.kx=dx/l*kb;f.kz=dz/l*kb}if(o.fr)f.fr=max(f.fr,f.boss?.6:2.600);if(o.sn)f.sn=max(f.sn,f.boss?.5:1.500);if(m!==1&&!(f.wt>clock)){f.wt=clock+.7;word(m>1?'s':'z',f.x,f.y+(f.boss?4:1.900),f.z);if(m<1)once('zw',`${EN[P.el]} is zwak tegen ${EN[f.el].toLowerCase()}. Wissel van type!`)}tone(200*(m>1?1.500:1),.12,'square',.08,420);burst(f.x,f.y+.7,f.z,m>1?12:6,EC[P.el],4,.35,.4);
  if(f.boss)$('bh').style.width=max(0,f.hp/f.mh*100)+'%';
  if(f.hp<=0){f.fly=.01;f.fr=f.sn=0;f.dead=26;f.v.set(dx/l*12,9,dz/l*12);hiss(.15,.45,900);shake=.15;for(let i=0;i<(f.boss?14:2);i++)drops.push({x:f.x+(rnd()-.5)*(f.boss?6:1.500),y:f.y+.8,z:f.z+(rnd()-.5)*(f.boss?6:1.500),el:f.el,on:true,dl:.4});
-  if(f.boss){f.v.set(0,14,0);shake=1;boss=null;$('boss').hidden=true;if(f===fin){finDone=true;finT=1;jingle([0,4,7,12,16]);say('Gewonnen! Word vuur en steek de vuurkorf bij de toren aan.',8)}else{const r=REG[f.reg];r.boss=2;P.bag.zaad++;showRegion(f.reg);jingle([0,4,7,12,16]);say(beaten()<5?`${f.name} verslagen! ${r.n} is vrij, en je kreeg een Groeizaad.`:'Alle bazen verslagen. Ga terug naar de vuurtoren!',7)}addXp(f.el,f===fin?600:350);save()}
-  else{const k=f.home.k;addXp(f.el,f.k==='n'?30:42);if(k>=0&&REG[k].kills<5){REG[k].kills++;ready(k);save()}}}return true}
+  if(f.boss){f.v.set(0,14,0);shake=1;boss=null;$('boss').hidden=true;if(f===fin){finDone=true;finT=1;jingle([0,4,7,12,16]);say('Gewonnen! Word vuur en steek de vuurkorf bij de toren aan.',8)}else{const r=REG[f.reg];r.boss=2;P.bag.zaad++;showRegion(f.reg);jingle([0,4,7,12,16]);say(beaten()<5?`${f.name} verslagen! ${r.n} is vrij, en je kreeg een Groeizaad.`:'Alle bazen verslagen. Ga terug naar de vuurtoren!',7)}addXp(f===fin?600:350);save()}
+  else{const k=f.home.k;addXp(f.k==='n'?30:42);if(k>=0&&REG[k].kills<5){REG[k].kills++;ready(k);save()}}}return true}
 const nk=r=>r.kr.filter(Boolean).length,isReady=r=>r.boss===0&&nk(r)>=6&&r.kills>=5;
 function ready(k){const r=REG[k];if(isReady(r))say(`${BN[r.el]} is wakker! Ga naar de open plek achter in ${r.n}.`,6)}
 function blast(x,y,z,r,d,o={}){let n=0;for(const f of foes)if(f.on&&hypot(f.x-x,f.z-z)<r+f.rad&&abs(f.y+(f.boss?1.500:.5)-y)<(f.boss?4:2.400))n+=hitFoe(f,d,f.x-x,f.z-z,o.kb,o);for(const p of pots)if(p.on&&hypot(p.x-x,p.z-z)<r+.35&&abs(p.y+.4-y)<2)breakPot(p),n++;
@@ -586,7 +589,7 @@ const wing=(k,l=1,on=1)=>{const p=on?pal(k,l):['#b9ad90','#b9ad90','#a89c80','#8
 const PERK={v:'Lava doet je niets.',w:'In water genees je, en je hart groeit langzaam terug.',a:'Je verliest nooit meer dan 1 hart per klap.',l:'Een extra vleugelslag in de lucht.',e:'Je loopt 12% sneller en stroom doet je niets.'};
 const barH=(x,n,c)=>`<i class="xb"><u style="width:${min(100,x/n*100)}%;background:${c}"></u></i>`;
 function drawMenu(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));let o='';const L=tl(),sl=P.sl[P.el],g=P.G;
- if(tab==='type')o=`<div class="gen"><b>Level ${g.l}</b>${barH(g.l<MAXG?g.x:1,g.l<MAXG?gneed(g.l):1,'#b83a26')}<span>${g.l<MAXG?g.x+' / '+gneed(g.l)+' exp':'Hoogste level'}</span></div><div class="gr ty">${RING.map(e=>{const t=P.T[e];return `<button data-type="${e}" aria-pressed="${e===P.el}" style="background:${EC[e]}">${wing(e,t.l)}<b>${EN[e]}</b><span>Level ${t.l}</span>${barH(t.l<MAXT?t.x:1,t.l<MAXT?need(t.l):1,'#0d3440')}<small>${t.l<MAXT?t.x+' / '+need(t.l):'Hoogste level'}</small></button>`}).join('')}</div><p class="nt"><b>${LOOK[P.el].n[stageOf(L)]}:</b> sterk tegen ${EN[STRONG[P.el]].toLowerCase()}, zwak tegen ${EN[RING.find(e=>STRONG[e]===P.el)].toLowerCase()}. ${PERK[P.el]}</p>`;
+ if(tab==='type')o=`<div class="gen"><b>Level ${g.l}</b>${barH(g.l<MAXG?g.x:1,g.l<MAXG?gneed(g.l):1,'#b83a26')}<span>${g.l<MAXG?g.x+' / '+gneed(g.l)+' exp':'Hoogste level'}</span></div><div class="gr ty">${RING.map(e=>{const t=P.T[e];return `<button data-type="${e}" aria-pressed="${e===P.el}" style="background:${EC[e]}">${wing(e,t.l)}<b>${EN[e]}</b><span>Level ${t.l}</span>${barH(t.l<MAXT?t.x:1,t.l<MAXT?need(t.l):1,'#0d3440')}<small>${t.l<MAXT?t.x+' / '+need(t.l):'Hoogste level'}</small></button>`}).join('')}</div><p class="nt"><b>${LOOK[P.el].n[stageOf(L)]}:</b> sterk tegen ${EN[STRONG[P.el]].toLowerCase()}, zwak tegen ${EN[RING.find(e=>STRONG[e]===P.el)].toLowerCase()}. ${PERK[P.el]} Alleen het type dat je nu bent krijgt exp.</p>`;
  else if(tab==='pow')o=`<div class="pw"><div class="sl">${[0,1].map(i=>{const p=POW[sl[i]];return `<button data-slot="${i}" aria-pressed="${pickS===i}"><i style="background:${EC[P.el]}">${p.i}</i><span>${i?'Bovenste':'Onderste'} knop<b>${p.n}</b></span></button>`}).join('')}</div><div class="gr two">${Object.entries(POW).filter(([,p])=>p.e===P.el).map(([k,p])=>`<button data-k="${k}" style="background:${EC[P.el]}" aria-pressed="${sl[pickS]===k}" ${p.l>L?'disabled':''}>${p.i}<b>${p.n}</b><small>${p.l>L?`Vanaf ${EN[P.el].toLowerCase()} level ${p.l}`:p.d}</small></button>`).join('')}</div></div>`;
  else if(tab==='skill')o=`<p class="nt big"><b>${P.sp}</b> ${P.sp===1?'skillpunt':'skillpunten'} over. Je krijgt er een bij elk algemeen level.</p><div class="gr sk">${Object.entries(SK).map(([k,[n,d,i]])=>`<button data-sk="${k}" ${P.sp&&P.sk[k]<5?'':'disabled'}>${S(i)}<b>${n}</b><small>${d}</small><i class="dots">${'●'.repeat(P.sk[k])}<s>${'●'.repeat(5-P.sk[k])}</s></i></button>`).join('')}</div>`;
  else if(tab==='mis')o=`<div class="ms">${REG.map((r,k)=>`<div style="background:${EC[r.el]}">${S(EI[r.el])}<b>${r.n}</b><span>${min(nk(r),6)}/6 kristallen</span><span>${r.kills}/5 Doffers</span><span>${r.boss===2?'Baas verslagen':BN[r.el]+(isReady(r)||r.boss===1?' wacht op je':' slaapt nog')}</span></div>`).join('')}</div><p class="nt">${finDone?'Steek als vuurtype de vuurkorf bij de toren aan.':beaten()===5?'De Grote Doffer wacht bij de vuurtoren.':`Doe de missies in alle vijf de landen. Nog ${5-beaten()} te gaan, in elke volgorde.`}</p>`;
@@ -599,7 +602,7 @@ $('mb').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(d.type){if(d.type!==P.el){closePick();transform(d.type)}else closePick();return}
  if(d.slot)pickS=+d.slot;else if(d.k){const o=1-pickS;if(sl[o]===d.k){sl[o]=sl[pickS];P.cd[o]=0}sl[pickS]=d.k;P.cd[pickS]=0;tone(700,.15,'triangle',.18,1100);hud()}
  else if(d.sk){P.sp--;P.sk[d.sk]++;if(d.sk==='ha')P.hp++;jingle([0,7,12]);hud();save()}
- else if(d.bag){P.bag[d.bag]--;closePick();const k=d.bag;if(k==='ster'){P.ster=9;jingle([0,7,12,19]);say('9 tellen onkwetsbaar!')}if(k==='reus'){P.reus=13;jingle([-12,-5,0]);say('Reuzevonk! Spring om de grond te laten beven.')}if(k==='hart'){P.hp=maxHp();jingle([0,4,7])}if(k==='zaad')addXp(P.el,200,false);hud();return}
+ else if(d.bag){P.bag[d.bag]--;closePick();const k=d.bag;if(k==='ster'){P.ster=9;jingle([0,7,12,19]);say('9 tellen onkwetsbaar!')}if(k==='reus'){P.reus=13;jingle([-12,-5,0]);say('Reuzevonk! Spring om de grond te laten beven.')}if(k==='hart'){P.hp=maxHp();jingle([0,4,7])}if(k==='zaad')addXp(200);hud();return}
  drawMenu()};
 $('men').onclick=()=>{audio();openMenu()};$('nope').onclick=closePick;$('me').onclick=()=>{audio();openMenu('type')};
 function win(){if(mode!=='play')return;mode='win';winT=0;$('hud').hidden=true;tone(110,2,'triangle',.3,440);hiss(.8,.6,700);[0,4,7,12,16,19,24].forEach((n,i)=>tone(261.600*2**(n/12),.9,'triangle',.18,261.600*2**(n/12),.5+i*.13,1));burst(BZ.x,BZ.y+1.800,BZ.z,60,'#ffb347',7,.7,1.400);try{localStorage.removeItem('vonk3')}catch(e){}}
@@ -634,7 +637,7 @@ function sim(dt){
  {const d=hypot(P.x-CP.x,P.z-CP.z);if(d<1.750&&P.y<CP.y+1.450&&P.y>CP.y-.5&&P.vy<12){P.vy=17.500;P.y=max(P.y,CP.y+1.460);P.gr=false;P.coy=0;P.slam=0;capSq=1;tone(200,.4,'sine',.3,900);burst(P.x,P.y,P.z,14,'#7ff0d0',4,.4,.6)}}
  {const dx=P.x-IE.x,dz=P.z-IE.z,a=bar.rotation.y,al=dx*cos(a)-dz*sin(a),q=dx*sin(a)+dz*cos(a);if(hypot(dx,dz)<8)once('bar','Spring over de draaiende stam');if(abs(al)<5.300&&abs(q)<.5&&P.y<IE.y+1&&P.y>IE.y-.6){const s=al>0?-1:1;hurt(sin(a)*s*.8,cos(a)*s*.8)}}
  /* which land, and its pools */
- {let k=-1;REG.forEach((r,i)=>{if(hypot(P.x-r.p.x,P.z-r.p.z)<22)k=i});if(k!==curReg){curReg=k;if(k>=0&&!seen['r'+k]){seen['r'+k]=1;const r=REG[k],b=RING.find(e=>STRONG[e]===r.el);banner(r.n,`Hier wint ${EN[b].toLowerCase()}. Pak 6 kristallen en versla 5 Doffers.`,3.600)}}}
+ {let k=-1;REG.forEach((r,i)=>{if(hypot(P.x-r.p.x,P.z-r.p.z)<22)k=i});if(k!==curReg){curReg=k;advT=9;if(k>=0&&!seen['r'+k]){seen['r'+k]=1;const r=REG[k],b=RING.find(e=>STRONG[e]===r.el);banner(r.n,'Pak 6 kristallen en versla 5 Doffers',3)}}}
  if(P.gr)for(const q of pools)if(hypot(P.x-q.x,P.z-q.z)<q.r&&P.y<q.y+.4){if(q.el==='w'){if(rnd()<dt*14)puff(P.x+(rnd()-.5),P.y+.2,P.z+(rnd()-.5),0,1.500,0,'#bff4ff',.4,.5,4);if(P.el==='w')P.heal+=dt*6}else if(P.el!==q.el){hurt((P.x-q.x)/q.r,(P.z-q.z)/q.r);once('p'+q.el,q.el==='v'?'Heet! Alleen als vuurtype kun je door lava lopen.':'Stroom! Alleen als elektrisch type kun je hier lopen.')}else P.heal+=dt*2}
  if(P.el==='w')P.heal+=dt;if(P.heal>18){P.heal=0;if(P.hp<maxHp()){P.hp++;hud();burst(P.x,P.y+1,P.z,10,'#ff9a9a',2,.4,.8)}}
  /* running powers */
@@ -671,10 +674,10 @@ function sim(dt){
  if(boss&&hypot(boss.x-P.x,boss.z-P.z)>40)sleepBoss();
  /* lanterns are resting places, crystals, backpack things, drops */
  lanterns.forEach((l,i)=>{if(cp!==i&&hypot(l.x-P.x,l.z-P.z)<3.400&&abs(l.y-P.y)<2.500){cp=i;P.hp=maxHp();burst(l.x+.7,l.y+1.800,l.z,20,EC[REG[i].el],4,.5,.9);jingle([0,3,7]);say('Rustplek: hier kom je terug, en je harten zijn vol.',3);hud();save()}});
- for(const c of crystals)if(!REG[c.k].kr[c.i]&&hypot(c.x-P.x,c.y-P.y-.7,c.z-P.z)<1.400*P.gs){const r=REG[c.k];r.kr[c.i]=true;c.g.visible=false;burst(c.x,c.y,c.z,30,EC[r.el],6,.6,.9);ring(c.x,c.y-.8,c.z,4,EC[r.el],.5);jingle([0,5,9,12]);const n=nk(r);if(n<=6)say(n<6?`Kristal ${n} van 6`:'Alle kristallen gevonden!',2.500);addXp(r.el,25);ready(c.k);save()}
+ for(const c of crystals)if(!REG[c.k].kr[c.i]&&hypot(c.x-P.x,c.y-P.y-.7,c.z-P.z)<1.400*P.gs){const r=REG[c.k];r.kr[c.i]=true;c.g.visible=false;burst(c.x,c.y,c.z,30,EC[r.el],6,.6,.9);ring(c.x,c.y-.8,c.z,4,EC[r.el],.5);jingle([0,5,9,12]);const n=nk(r);if(n<=6)say(n<6?`Kristal ${n} van 6`:'Alle kristallen gevonden!',2.500);addXp(25);ready(c.k);save()}
  for(const it of items){it.t-=dt;if(it.t<=0&&hypot(it.x-P.x,it.z-P.z)<1.250&&abs(P.y-it.y)<2.400){it.t=60;P.bag[it.k]++;const[n,c]=BAG[it.k];burst(it.x,it.y+1.400,it.z,30,c,6,.6,.9);jingle([0,7,12]);say(n+' zit in je rugzak',3);save()}}
  comboT-=dt;if(comboT<0)combo=0;const mag=2.400+P.sk.ma*1.300;
- for(const d of drops)if(d.on){if(d.dl>0){d.dl-=dt;continue}const dx=P.x-d.x,dy=P.y+.7-d.y,dz=P.z-d.z,l=hypot(dx,dy,dz);if(l<mag){const s=min(1,dt*11);d.x+=dx*s;d.y+=dy*s;d.z+=dz*s}if(l<.8){d.on=false;nD++;const n=[0,2,4,7,9,12,14,16,19][min(combo++,8)];comboT=1.100;tone(660*2**(n/12),.16,'sine',.14,660*2**(n/12),0,1);burst(d.x,d.y,d.z,5,EC[d.el||P.el],2,.3,.35);addXp(d.el,5)}}
+ for(const d of drops)if(d.on){if(d.dl>0){d.dl-=dt;continue}const dx=P.x-d.x,dy=P.y+.7-d.y,dz=P.z-d.z,l=hypot(dx,dy,dz);if(l<mag){const s=min(1,dt*11);d.x+=dx*s;d.y+=dy*s;d.z+=dz*s}if(l<.8){d.on=false;nD++;const n=[0,2,4,7,9,12,14,16,19][min(combo++,8)];comboT=1.100;tone(660*2**(n/12),.16,'sine',.14,660*2**(n/12),0,1);burst(d.x,d.y,d.z,5,EC[d.el||P.el],2,.3,.35);addXp(5)}}
  if(pend&&P.gr){pend=0;transform(P.el,'evo');return}
  if(time>.3)once('a','Links stuur je. Veeg rechts om rond te kijken.');if(time>7)once('b','Tik linksboven op je level om van type te wisselen');if(time>14)once('c','Elk pad leidt naar een ander land. Je mag overal heen.');
  if(P.y<-15){P.hp=max(0,P.hp-1);hud();die()}
@@ -691,7 +694,10 @@ function bossAI(f,dt,dx,dz,d,go){const B=BA[f.el],rage=f.hp<f.mh*.5;if(f===fin){
   else for(let i=0;i<B.strike+(rage?1:0);i++){const x=i?P.x+(rnd()-.5)*7:P.x+P.vx*.3,z=i?P.z+(rnd()-.5)*7:P.z+P.vz*.3,el=f.el,y=groundAt(x,z,P.y+3)?.h??P.y;for(let q=0;q<3;q++)after(q*.3,()=>ring(x,y,z,1.700,EC[el],.3));after(.95,()=>{strike(x,z,EC[el]);if(hypot(P.x-x,P.z-z)<1.700&&P.y<y+2.500)hurt(0,0,el)})}}}
 
 /* ---------- drawing ---------- */
-let navT=0,flT=0;
+let navT=0,flT=0,advT=0,advK='';
+/* tells you in every land whether your element fits, with a button to change at once */
+function advice(dt){advT-=dt;const foe=boss?boss.el:curReg>=0?REG[curReg].el:'';let k='';if(foe){const m=mult(P.el,foe);if(m<1)k='bad'+foe;else if(m>1)k=advT>0?'good'+foe:'';else k=advT>0||boss?'mid'+foe:''}if(mode!=='play'||P.dead)return;if(k===advK)return;advK=k;const b=$('adv');b.hidden=!k;if(!k)return;const w=RING.find(e=>STRONG[e]===foe),good=k.startsWith('good');b.dataset.to=good?'':w;b.className=k.slice(0,-1);b.innerHTML=good?`${S(EI[P.el])}<span><b>In het voordeel</b>${EN[P.el]} is sterk tegen ${EN[foe].toLowerCase()}</span>`:`${S(EI[w])}<span><b>${k.startsWith('bad')?'In het nadeel':`Tegen ${EN[foe].toLowerCase()}`}</b>Tik: word ${EN[w].toLowerCase()} (level ${P.T[w].l})</span>`;b.style.setProperty('--w',EC[good?P.el:w])}
+$('adv').addEventListener('click',()=>{const w=$('adv').dataset.to;audio();if(w&&w!==P.el&&mode==='play'&&!P.dead){advT=5;transform(w)}});
 /* the show while changing: the old Vonk vanishes in the new element and bursts out */
 function evoShow(dt,t){evoT+=dt;const e=evoTo,k=evoT/1.350,a=camYaw+PI*.82+evoT*.7,x=P.x,y=P.y,z=P.z,c=EC[e];
  if(k<1){P.rot+=dt*(3+15*k);shell.visible=true;const s=min(1,k*1.250)**.6*1.250;shell.scale.set(s*(1+.05*sin(t*30)*k),s*(1.050+.06*sin(t*23)*k),s);shell.rotation.set(t*.7,t*2,0);shell.position.y=.85;
@@ -743,7 +749,7 @@ function draw(dt){
  camera.position.copy(cam);if(shake>0)camera.position.add(new V3((rnd()-.5)*shake,(rnd()-.5)*shake,0));camera.lookAt(look3);sky.position.copy(camera.position);sea.position.x=camera.position.x;sea.position.z=camera.position.z;
  const wn=mode==='win',sx=Math.round((wn?0:P.x-sin(camYaw)*4)*2)/2,sz=Math.round((wn?6:P.z-cos(camYaw)*4)*2)/2;sun.target.position.set(sx,P.y,sz);sun.position.copy(sun.target.position).add(SUNOFF);
  if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').classList.remove('on')}if(banT>0){banT-=dt;if(banT<=0)$('ban').classList.remove('on')}$('hint').style.visibility=banT>0?'hidden':'';$('hint').style.top=boss?'84px':'';
- if(mode==='play'){['bA','bB'].forEach((b,i)=>{const k=clamp(P.cd[i]/POW[P.sl[P.el][i]].cd,0,1);if(k!==P['k'+i]){P['k'+i]=k;$(b).style.setProperty('--k',k)}});navT-=dt;if(navT<0){navT=.15;nav()}}
+ if(mode==='play'){['bA','bB'].forEach((b,i)=>{const k=clamp(P.cd[i]/POW[P.sl[P.el][i]].cd,0,1);if(k!==P['k'+i]){P['k'+i]=k;$(b).style.setProperty('--k',k)}});advice(dt);navT-=dt;if(navT<0){navT=.15;nav()}}
  renderer.render(scene,camera)}
 const dropC={o:C('#ffc23d')};for(const e in EC)dropC[e]=C(EC[e]);
 /* the pointer at the top: what is the next useful thing? */
