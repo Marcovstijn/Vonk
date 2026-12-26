@@ -619,8 +619,8 @@ const foe=(x,z,r,k,hp,el)=>{const big=k==='b'||k==='B',bg=big?bossG(el,k==='B'):
 [[-13,-9,'n','w'],[13,-9,'n','l'],[-9,13,'n','e'],[13,14,'n','a'],[4,-14,'n','v']].forEach(([x,z,k,e])=>foe(x,z,3,k,2,e));
 REG.forEach((r,k)=>[[-9,4,'n'],[-7,-3.500,'n'],[-1,5.500,'s'],[-2,-8,'g'],[3,-5,'n'],[2,9,'s'],[-3,1,'g'],[-11,8,'n'],[7,-13,'n'],[14,2,'s'],[6,14,'g']].forEach(([d,s,t])=>foe(...loc(k,d,s),3.500,t,t==='s'?4:3,r.el)));
 const BN={v:'Blakerik',l:'Suizebol',a:'Keienkop',e:'Kraakvolt',w:'Kolkaert'};
-const bosses=REG.map((r,k)=>{const f=foe(...loc(k,10),7,'b',105,r.el);Object.assign(f,{boss:1,rad:1.900,sc:2.900,reg:k,name:BN[r.el]});return f});
-const fin=foe(10,-7.500,9,'B',230,'v');Object.assign(fin,{boss:2,rad:2.300,sc:3.500,name:'De Grote Doffer'});for(const b of[...bosses,fin])b.on=b.g.visible=false;let boss=null;
+const bosses=REG.map((r,k)=>{const f=foe(...loc(k,10),7,'b',95,r.el);Object.assign(f,{boss:1,rad:1.900,sc:2.900,reg:k,name:BN[r.el]});return f});
+const fin=foe(10,-7.500,9,'B',190,'v');Object.assign(fin,{boss:2,rad:2.300,sc:3.500,name:'De Grote Doffer'});for(const b of[...bosses,fin])b.on=b.g.visible=false;let boss=null;
 /* bouncy cap */
 const cap=new T.Group(),CP={x:0,z:0,y:.5};{const b=new Batch();b.add(new T.CylinderGeometry(.5,.8,1,16),M(0,.45,0),(x,y)=>mix(C('#e9b9a0'),C('#fff0d8'),y+.5));b.add(new T.SphereGeometry(1,28,14,0,PI*2,0,PI*.55),M(0,.8,0,1.700,.62,1.700),(x,y,z)=>{const a=Math.atan2(z,x);return sin(a*6)*sin(y*8)>.5?C('#fff3d6'):mix(C('#1c8f8c'),C('#7ff0d0'),y)});cap.add(b.mesh(matS));cap.position.set(CP.x,CP.y,CP.z);scene.add(cap)}
 
@@ -678,7 +678,7 @@ eb:{n:'Vonkschot',e:'e',l:1,cd:.28,d:'Razendsnelle schoten',i:S('<path d="M3 12h
 ed:{n:'Flits',e:'e',l:1,cd:1.2,d:'Flits door vijanden heen',i:S('<path d="M4 6l7 6-7 6M12 6l7 6-7 6"/>')},
 ek:{n:'Bliksem',e:'e',l:3,cd:1.9,d:'Springt van vijand naar vijand',i:S(EI.e)},
 eo:{n:'Onweer',e:'e',l:6,cd:6.5,d:'Drie tellen lang slaat de bliksem in',i:S('<path d="M6 11a4 4 0 0 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6M13 9l-4 6h5l-3 6"/>')}};
-const MAXT=10,MAXG=20,need=l=>100+90*(l-1),gneed=l=>200+130*(l-1);
+const MAXT=10,MAXG=20,need=l=>200+180*(l-1),gneed=l=>300+220*(l-1);
 const SK={vl:['Vliegen','Extra vleugelslag in de lucht','<path d="M3 14c4-9 14-10 18-9-1 6-6 9-10 9 2 2 1 5-3 5-3 0-4-3-5-5z"/>'],kr:['Kracht','12% meer schade','<path d="M13 3l8 8-3 3-8-8zM10 9L3 16l5 5 7-7"/>'],ha:['Harten','1 hart erbij','<path d="M12 20C4 14 2 11 4 7c2-3 6-3 8 0 2-3 6-3 8 0 2 4 0 7-8 13z"/>'],sn:['Snelheid','6% sneller lopen','<path d="M4 6l7 6-7 6M12 6l7 6-7 6"/>'],he:['Herladen','Powers 8% sneller klaar','<path d="M20 12a8 8 0 1 1-3-6M20 3v5h-5"/>'],ma:['Magneet','Pakt druppels van verder','<path d="M6 3v9a6 6 0 0 0 12 0V3h-4v9a2 2 0 0 1-4 0V3z"/>']};
 
 /* ---------- state ---------- */
@@ -711,7 +711,7 @@ function spawnAt(){if(boss===fin||cp<0)return[0,15,0,-1];const r=REG[cp],[x,z]=l
 function toCp(){const[x,z,dx,dz]=spawnAt();Object.assign(P,{x,z,vx:0,vy:0,vz:0,rot:Math.atan2(dx,dz),dead:0,inv:2,spin:0,fire:0,dash:0,slam:0,gr:true,ster:0,reus:0});P.y=groundAt(x,z).h;shots.forEach(s=>s.m&&(s.m.visible=false));shots.length=waves.length=vort.length=later.length=0;camYaw=Math.atan2(-dx,-dz);camPit=.36;camY=P.y;if(boss&&boss!==fin)sleepBoss();snapCam()}
 function sleepBoss(){if(!boss)return;boss.on=boss.g.visible=false;boss.fly=0;if(boss.boss===1)REG[boss.reg].boss=REG[boss.reg].boss===2?2:0;boss=null;$('boss').hidden=true}
 const beaten=()=>REG.filter(r=>r.boss===2).length;
-function wake(f){boss=f;f.mh=Math.round(f.b0*(1+.25*beaten())*(f===fin?.8:1));Object.assign(f,{hp:f.mh,on:true,fly:0,st:2,jy:0,vy:0,n:0,fr:0,sn:0,x:f.hx,z:f.hz,el:f.el0});if(f===fin)skin(f,'v');f.y=groundAt(f.x,f.z).h;f.g.visible=true;f.g.rotation.set(0,0,0);Object.assign(f,{act:'',open:0,raged:0,roar:0,sw:undefined});mode='intro';inT=0;relStick();inp.jump=false;P.spin=P.fire=P.dash=0;$('stage').classList.add('cine');rune(f.x,f.y,f.z,6,EC[f.el],3,{g:1,sp:1});$('boss').hidden=false;$('bn').textContent=f.name;$('bh').style.width='100%';$('bh').style.background=EC[f.el];shake=.5}
+function wake(f){boss=f;f.mh=Math.round(f.b0*(1+.17*beaten())*(f===fin?.8:1));Object.assign(f,{hp:f.mh,on:true,fly:0,st:2,jy:0,vy:0,n:0,fr:0,sn:0,x:f.hx,z:f.hz,el:f.el0});if(f===fin)skin(f,'v');f.y=groundAt(f.x,f.z).h;f.g.visible=true;f.g.rotation.set(0,0,0);Object.assign(f,{act:'',open:0,raged:0,roar:0,sw:undefined});mode='intro';inT=0;relStick();inp.jump=false;P.spin=P.fire=P.dash=0;$('stage').classList.add('cine');rune(f.x,f.y,f.z,6,EC[f.el],3,{g:1,sp:1});$('boss').hidden=false;$('bn').textContent=f.name;$('bh').style.width='100%';$('bh').style.background=EC[f.el];shake=.5}
 function skin(f,e){f.el=e;f.g.traverse(m=>{if(m.userData.b)m.material=BM[e][m.userData.b]});f.cg.material.color.set(BSK[e][2]);for(const k in f.suits)f.suits[k].visible=k===e;$('bh').style.background=EC[e]}
 function reset(){Object.assign(P,fresh(),{cd:[0,0],ult:0});ultHud();nD=time=winT=0;cp=-1;finDone=false;sleepBoss();[...bosses,fin].forEach(b=>{b.on=b.g.visible=false;b.fly=0});for(const k in seen)delete seen[k];REG.forEach(r=>{r.kr.fill(false);r.kills=0;r.boss=0});crystals.forEach(c=>c.g.visible=true);
  flame.material.opacity=topGlow.material.opacity=0;beamMat.uniforms.a.value=0;U.lit.value=0;hemi.intensity=2.1;drops.splice(0,drops.length,...drops.filter(d=>d.base));drops.forEach(d=>{d.on=true;if(d.o)[d.x,d.y,d.z]=d.o;d.o=[d.x,d.y,d.z]});pots.forEach(p=>p.on=p.m.visible=true);foes.forEach(f=>f.boss||revive(f));items.forEach(i=>i.t=0);lanterns.forEach(l=>{l.on=false;l.mt.emissiveIntensity=0;l.mt.color.set('#4a6a70');l.q.material.opacity=0;l.b.material.opacity=.35});setLook('v',1);toCp();hud()}
