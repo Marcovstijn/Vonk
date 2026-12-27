@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Vonk platformgame</title>
 <meta name="claude:search" content="Vonk is a 3D open-world platform game for a phone held sideways, played with two thumbs or a keyboard. The player guides a small fluffy lantern moth through five lands of fire, water, earth, air and electricity, changes element at any moment, levels each element, spends skill points, collects crystals and beats a boss in every land. Dutch text, glowing storybook look. Also: 3D platformer, action adventure, mascot platformer, elemental game, mobile game.">
-<meta name="vonk-version" content="27">
+<meta name="vonk-version" content="28">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800;900&family=Grenze+Gotisch:wght@700;900&display=swap">
 <style>
@@ -38,7 +38,7 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
 <section id="title">
   <h1>Vonk</h1>
   <p>De vuurtoren is uit. Wissel tussen vijf elementen, versla vijf bazen en breng het licht terug.</p>
-  <div><button class="go" id="play" disabled>Laden…</button><button class="alt" id="fresh" hidden>Opnieuw beginnen</button></div>
+  <div><button class="go" id="play" disabled>Laden…</button></div>
   <small id="keys">Linkerduim stuurt, rechterduim springt en gebruikt powers</small>
   <span id="ver"></span>
 </section>
@@ -937,7 +937,15 @@ const banner=(t,s,d=2.600)=>{const b=$('ban');b.textContent=t;const m=document.c
 let lifeWas='';const lifeHud=()=>{const p=clamp(P.hp/maxHp()*100,0,100),k=Math.ceil(p)+'|'+maxHp();if(k===lifeWas)return;lifeWas=k;$('lf').style.width=p+'%';$('lg').style.width=p+'%';$('lt').textContent=Math.ceil(p)+'%';$('lw').classList.toggle('low',p<=25);$('low').style.opacity=p<=25&&p>0?1:0},heal=n=>{P.hp=min(maxHp(),P.hp+n);lifeHud()};
 const hud=()=>{gearSum();petHud();showWeapon();if(P.hp>maxHp())P.hp=maxHp();const t=P.T[P.el];lifeHud();$('nD').textContent=nD+' / '+sneed(P.sc);{const a=P.sc?sneed(P.sc-1):0;$('nb').style.width=(nD-a)/(sneed(P.sc)-a)*100+'%'}{const g=P.G,ty=t.l>=MAXT?1:t.x/need(t.l),ge=g.l>=MAXG?1:g.x/gneed(g.l);$('rG').style.strokeDashoffset=100-100*ge;$('rT').style.strokeDashoffset=100-100*ty;$('lG').textContent=g.l;$('lT').textContent=t.l;$('lI').innerHTML=EI[P.el];$('lv').style.setProperty('--c',EC[P.el]);$('me').setAttribute('aria-label',`Level ${g.l}, ${EN[P.el]} level ${t.l}. Open het menu`)}$('fn').textContent=`${EN[P.el]} ${t.l>=MAXT?'max':t.x+' / '+need(t.l)}`;{const n=P.sp+P.np.length+P.ni.filter(k=>GEAR[k]).length+P.pet.sp+P.pet.np.length;$('spb').hidden=!n;$('spb').textContent=n}['bA','bB','bW'].forEach((b,i)=>{const p=i<2?POW[P.sl[P.el][i]]:hasW()&&POW[WPN[P.el]];$(b).hidden=!p;if(!p)return;$(b).style.setProperty('--c',i<2?EC[P.el]:'#ffd87a');$(b).innerHTML=`<span>${p.i}${i<2?p.n:p.n.replace(/^(Getijden|Magma|Storm|Donder|Berg)/,'').replace(/^./,c=>c.toUpperCase())}</span>`;$(b).setAttribute('aria-label',p.n)})};
 const state=()=>({T:P.T,G:P.G,el:P.el,sl:P.sl,sk:P.sk,sp:P.sp,sc:P.sc,bag:P.bag,hp:P.hp,vis:P.vis,np:P.np,own:P.own,wa:P.wa,eq:P.eq,te:P.te,ni:P.ni,pet:P.pet,v2:P.v2,st:P.st,ac:P.ac,an:P.an,loot:P.loot,wd,cp2,reg:REG.map(r=>({kr:r.kr,kills:r.kills,boss:r.boss===2?2:0})),nD,time,cp,finDone,litOn});
-const PROEF=/[?&]draak\b/.test(location.search);const save=()=>{if(PROEF)return;try{localStorage.setItem('vonk3',JSON.stringify(state()))}catch(e){}};
+const PROEF=/[?&]draak\b/.test(location.search);
+/* Progress is never thrown away. Saving starts after loading, there is a second copy, and an older tab can never overwrite further progress. */
+const SAVK='vonk3',SAVO='vonk3-oud',okS=s=>!!(s&&Array.isArray(s.reg)&&s.T),rdS=k=>{try{const s=JSON.parse(localStorage.getItem(k));return okS(s)?s:null}catch(e){return null}},
+prog=s=>okS(s)?((s.G?.l|0)*1e7+(+s.G?.x||0)*10+RING.reduce((a,e)=>a+(s.T[e]?.l|0)*1e6+(+s.T[e]?.x||0),0)+(s.nD|0)):-1;
+let live=false,sMine=null,sStale=false,sBak=0,sWarn=false;
+function bestSave(){let a=null,b=rdS(SAVO);try{sMine=localStorage.getItem(SAVK)}catch(e){}a=rdS(SAVK);return prog(b)>prog(a)?b:a}
+function save(){if(PROEF||!live||sStale)return;try{const n=state(),raw=localStorage.getItem(SAVK);if(raw!==null&&raw!==sMine&&prog(rdS(SAVK))>prog(n)){sStale=true;setPause(true);return}const t=JSON.stringify(n);localStorage.setItem(SAVK,t);sMine=t;if(clock-sBak>30||!sBak){sBak=clock||1;if(prog(n)>=prog(rdS(SAVO)))localStorage.setItem(SAVO,t)}}catch(e){if(!sWarn){sWarn=true;say('Let op: je browser kan niets bewaren. Zit je in een privevenster?',8)}}}
+setInterval(()=>{if(mode==='play'&&!P.dead)save()},10000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
 const fade=f=>{$('fade').style.opacity=1;setTimeout(()=>{f();$('fade').style.opacity=0},320)};
 const jingle=(a,g=.07,v=.16)=>a.forEach((n,i)=>tone(440*2**(n/12),.4,'triangle',v,440*2**(n/12),i*g,1));
 const pulse=()=>{$('me').classList.remove('new');void $('me').offsetWidth;$('me').classList.add('new')};
@@ -1921,7 +1929,7 @@ for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{const id=e
 addEventListener('keydown',e=>{if(e.code==='Escape'){if(mode==='pause')setPause(false);else if(mode==='pick')closePick();else openMenu();return}if(e.code==='KeyM'){mode==='pick'?closePick():openMenu();return}if(mode!=='play')return;if(/^(Arrow|Space)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Space')doJump();if(e.code==='KeyJ')press(0);if(e.code==='KeyK')press(1);if(e.code==='KeyL')press(2);if(e.code==='KeyH')petMode();if(e.code==='KeyG')petLove();if(e.code==='KeyU')superPower()});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyJ')release(0);if(e.code==='KeyK')release(1)});
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 const setPause=p=>{if(p&&mode!=='play')return;mode=p?'pause':'play';$('pause').hidden=!p;for(const k in keys)keys[k]=false;inp.jump=false;release(0);release(1);relStick();lookId=pinId=0;if(ac)(p?ac.suspend():ac.resume()).catch(()=>{});document.activeElement?.blur()};
-$('resume').onclick=()=>{if(!leftFull)full();setPause(false)};document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
+$('resume').onclick=()=>{save();if(sStale){location.reload();return}if(!leftFull)full();setPause(false)};document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 $('snd').onclick=()=>{mute=!mute;audio();if(master)master.gain.value=mute?0:.5;$('wav').style.display=mute?'none':''};
 const coarse=matchMedia('(pointer:coarse)').matches;
 const root=document.documentElement,rqf=root.requestFullscreen||root.webkitRequestFullscreen,isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);let wantFull=false,busyFull=false;
@@ -1934,9 +1942,9 @@ const fullLabel=()=>{$('fs').hidden=$('fs2').hidden=!rqf;$('fs').textContent=isF
 for(const k of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(k,()=>{fullLabel();layout();setTimeout(layout,350)});
 let leftFull=false;$('fs2').onclick=$('fs').onclick=()=>{leftFull=isFull();leftFull?leaveFull():full()};
 const start=()=>{if(!isFull()&&!busyFull)full();audio();$('title').hidden=true;$('hud').hidden=false;mode='play';document.activeElement?.blur();toCp();P.inv=0};
-let sv=saved?.reg?saved:null;if(!sv)try{sv=JSON.parse(localStorage.getItem('vonk3'))}catch(e){}
+let sv=saved?.reg?saved:null;if(!sv)sv=bestSave();
 function load(s){const F=fresh();for(const e of RING){const t=s.T?.[e];if(t)F.T[e]={l:clamp(t.l|0,1,MAXT),x:+t.x||0};const q=s.sl?.[e];if(q?.length===2&&q.every(k=>POW[k]?.e===e))F.sl[e]=[...q]}F.vis=Array.isArray(s.vis)?s.vis.map(v=>v?1:0):[];if(s.cp>=0)F.vis[s.cp]=1;(s.reg||[]).forEach((q,k)=>{if(q?.boss===2)F.vis[k]=1});F.pet=petLoad(s.pet);for(const k in LOOT)if(s.loot?.[k]>0)F.loot[k]=min(999,s.loot[k]|0);F.st=s.st&&typeof s.st==='object'?s.st:{};F.ac=s.ac&&typeof s.ac==='object'?s.ac:{};F.an=(s.an||[]).filter(k=>ACH[k]);F.v2=Array.isArray(s.v2)?s.v2.slice(0,10).map(v=>v?1:0):[];F.np=(s.np||[]).filter(k=>POW[k]);for(const k in s.own||{})if(GEAR[k]||POW[k]?.w)F.own[k]=1;(s.reg||[]).forEach((q,k)=>{const w=WPN[REG[k].el];if(q?.boss===2&&!F.own[w]){F.own[w]=1;F.ni.push(w);F.np.push(w)}});for(const k in F.eq)if(F.own[s.eq?.[k]]&&GEAR[s.eq[k]]?.s===k)F.eq[k]=s.eq[k];for(const k in F.te)if(F.own[s.te?.[k]]&&GEAR[s.te[k]]?.e===k)F.te[k]=s.te[k];F.ni.push(...(s.ni||[]).filter(k=>F.own[k]&&!F.ni.includes(k)));for(const e of RING){F.sl[e]=F.sl[e].map((k,i)=>POW[k].w?fresh().sl[e][i]:k);if(F.sl[e][0]===F.sl[e][1])F.sl[e]=[...fresh().sl[e]];if(F.own[WPN[e]])F.wa[e]=s.wa?.[e]===0?0:1}if(s.G)F.G={l:clamp(s.G.l|0,1,MAXG),x:+s.G.x||0};if(RING.includes(s.el))F.el=s.el;for(const k in F.sk)F.sk[k]=clamp(s.sk?.[k]|0,0,5);for(const k in F.bag)F.bag[k]=max(0,s.bag?.[k]|0);F.sp=max(0,s.sp|0);F.sc=s.sc|0;if(s.sc===undefined)while((s.nD|0)>=sneed(F.sc))F.sc++;Object.assign(P,F);P.hp=maxHp();nD=s.nD|0;time=+s.time||0;cp=s.cp??-1;finDone=!!s.finDone;litOn=finDone&&!!s.litOn;REG.forEach((r,k)=>{const q=s.reg?.[k];if(!q)return;r.kr=r.kr.map((_,i)=>!!q.kr?.[i]);r.kills=q.kills|0;r.boss=q.boss===2?2:0;showRegion(k)});crystals.forEach(c=>c.g.visible=!REG[c.k].kr[c.i]);seen.a=seen.b=seen.c=1;setLook(P.el,tl());hud()}
-$('play').onclick=()=>{const w2=sv?.wd===2?sv.cp2??-1:null;if(w2!==null)setTimeout(()=>goWorld(2,w2),60);full();askShake();if(sv){load(sv);sv=null}start()};$('fresh').onclick=()=>{const f=$('fresh');if(!f.sure){f.sure=1;f.textContent='Alles wissen? Tik nog een keer';setTimeout(()=>{f.sure=0;f.textContent='Opnieuw beginnen'},4000);return}sv=null;if(!PROEF)try{localStorage.removeItem('vonk3')}catch(e){}reset();start()};
+$('play').onclick=()=>{const w2=sv?.wd===2?sv.cp2??-1:null;if(w2!==null)setTimeout(()=>goWorld(2,w2),60);full();askShake();if(sv){load(sv);sv=null}live=true;try{navigator.storage?.persist?.()}catch(e){}start();save()};
 
 if(!coarse)$('keys').textContent='WASD loopt, spatie springt, J, K en L zijn powers, U is je superpower, H wisselt Pip, M opent het menu, Q en E draaien de camera';
 window.claude?.hot?.snapshot?.(()=>mode==='title'?(sv||{}):state());
@@ -1948,12 +1956,12 @@ $('force').onclick=async()=>{await full();force=true;layout()};
 addEventListener('resize',layout);
 
 /* ---------- loop, with quality that adapts to the phone ---------- */
-fullLabel();reset();layout();if(sv?.reg){$('play').textContent='Verder spelen';$('fresh').hidden=false}else{sv=null;$('play').textContent='Speel'}
+fullLabel();reset();layout();if(sv?.reg){$('play').textContent='Verder spelen';}else{sv=null;$('play').textContent='Speel'}
 let last=0,slow=0,fr=0;
 function frame(now){requestAnimationFrame(frame);if(window.__hold)return;const raw=(now-last)/1000;last=now;const dt=clamp(raw,0,.034);if(mode==='pause'||mode==='pick'||blocked)return;
  if(raw<.2){fr++;slow+=raw;if(fr===90){const a=slow/90;if(a>.024&&ratio>1){ratio=max(1,ratio-.35);resize()}else if(a>.024&&glowFx.on){glowFx.on=false}else if(a>.03&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}fr=slow=0}}
  sim(dt);draw(dt);music()}
-if(location.hostname==='localhost')window.VONK={loot,lootDrop,LOOT,drops,mini,inMini,get navQ(){return navQ},get miPath(){return miPath},miRoute,get lit(){return litOn},CAM,ACH,achCheck,achVal,hid,camera,sky,W2,PADS,TOPS,npcs,rings2,h2,roadA,pol,setWorld,goWorld,build2,OX,PORT,bio2,get wd(){return wd},get zone2(){return zone2},cam,renderer,scene,winds,drakeEvo,drakeOn,DR,DV,mouthAt,petXp,need,petLove,petAt,shots,F,PF,PT,PA,PD,NEST,petTo,petMode,petHere,petMax,guarding,petLook,petHud,zoomTo(v){zoomD=dist=v},get zoom(){return zoomD},isSafe,LED,hurt,KIND,gain,GEAR,WPN,chests,get GB(){return GB},TRAIL,travel,regAt,gainUlt,superPower,powerUp,glowFx,wake,get inT(){return inT},P,REG,inp,sim,draw,doJump,use,openMenu,closePick,addXp,setLook,transform,crystals,bosses,fin,at,loc,items,plats,foes,lanterns,solids,pools,MV,groundAt,EC,RING,STRONG,ready,beaten,setTint(){},get boss(){return boss},get mode(){return mode},get camYaw(){return camYaw},set camYaw(v){camYaw=v},get finDone(){return finDone},snapCam,info:renderer.info};
+if(location.hostname==='localhost')window.VONK={save,prog,state,loot,lootDrop,LOOT,drops,mini,inMini,get navQ(){return navQ},get miPath(){return miPath},miRoute,get lit(){return litOn},CAM,ACH,achCheck,achVal,hid,camera,sky,W2,PADS,TOPS,npcs,rings2,h2,roadA,pol,setWorld,goWorld,build2,OX,PORT,bio2,get wd(){return wd},get zone2(){return zone2},cam,renderer,scene,winds,drakeEvo,drakeOn,DR,DV,mouthAt,petXp,need,petLove,petAt,shots,F,PF,PT,PA,PD,NEST,petTo,petMode,petHere,petMax,guarding,petLook,petHud,zoomTo(v){zoomD=dist=v},get zoom(){return zoomD},isSafe,LED,hurt,KIND,gain,GEAR,WPN,chests,get GB(){return GB},TRAIL,travel,regAt,gainUlt,superPower,powerUp,glowFx,wake,get inT(){return inT},P,REG,inp,sim,draw,doJump,use,openMenu,closePick,addXp,setLook,transform,crystals,bosses,fin,at,loc,items,plats,foes,lanterns,solids,pools,MV,groundAt,EC,RING,STRONG,ready,beaten,setTint(){},get boss(){return boss},get mode(){return mode},get camYaw(){return camYaw},set camYaw(v){camYaw=v},get finDone(){return finDone},snapCam,info:renderer.info};
 $('play').disabled=false;requestAnimationFrame(frame)};
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
