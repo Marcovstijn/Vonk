@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Vonk platformgame</title>
 <meta name="claude:search" content="Vonk is a 3D open-world platform game for a phone held sideways, played with two thumbs or a keyboard. The player guides a small fluffy lantern moth through five lands of fire, water, earth, air and electricity, changes element at any moment, levels each element, spends skill points, collects crystals and beats a boss in every land. Dutch text, glowing storybook look. Also: 3D platformer, action adventure, mascot platformer, elemental game, mobile game.">
-<meta name="vonk-version" content="35">
+<meta name="vonk-version" content="36">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800;900&family=Grenze+Gotisch:wght@700;900&display=swap">
 <style>
@@ -223,7 +223,8 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
 .stl{display:flex;flex-direction:column;gap:7px;width:100%;max-width:560px;margin:auto}.stl>div{display:flex;align-items:center;gap:12px;min-height:50px;padding:3px 5px 3px 14px;border-radius:9px;background:#0a131bb0;box-shadow:inset 0 0 0 1px #ffffff1f;text-align:left}.stl>div>svg{width:26px;height:26px;flex:none;color:#ffd978}.stl b{flex:1;font-size:17px}.stl b small{display:block;font-size:13px;font-weight:700;color:#d8ccb0}
 #mb .stl button{height:44px;min-width:74px;padding:0 14px;font-size:16px;font-weight:800;border-radius:8px;color:#fff6e2;background:linear-gradient(#2c3e4c,#111c26);box-shadow:inset 0 0 0 1px #ffffff2a}#mb .stl button[aria-pressed=true]{color:#2a1406;background:linear-gradient(#ffeaa8,#e8a92e 60%,#b8741e)}.stl .sg{display:flex;gap:5px}#mb .stl .red{background:linear-gradient(#d8553c,#8a2414);box-shadow:inset 0 0 0 1px #ffb09a80}
 .ask{margin:auto;max-width:520px;text-align:center}.ask h3{margin:0 0 6px;font-size:24px}.ask p{margin:0 0 8px;font-size:16px;line-height:1.3}.ask .stl{flex-direction:row;justify-content:center;gap:14px;margin-top:14px}#mb .ask .gob{flex:none;width:auto}
-.tall #mb{height:min(300px,calc(100cqh - 84px))!important}
+/* the panel always fits: 9px gold rim all around and the gem on top stay in view, the page inside takes what is left */
+#pick{padding:21px 12px 12px}#pick>div{display:flex;flex-direction:column;box-sizing:border-box;max-height:calc(100cqh - 33px)}#pick header{flex:none}#pick #mb{flex:0 1 auto;min-height:0}.tall #mb{height:300px!important}@container (max-height:350px){#pick>div{padding:6px 14px 8px}#pick header{margin-bottom:5px}}
 .ic{overflow:visible}#mb .a6{grid-template-columns:repeat(6,minmax(0,1fr))}#mb .oc{grid-template-columns:repeat(6,minmax(0,1fr))}#mb .oc.p5{grid-template-columns:repeat(5,minmax(0,1fr))}#mb .i8{grid-template-columns:repeat(8,minmax(0,1fr))}
 .of{display:grid;grid-template-columns:58px 146px 58px minmax(0,1fr) 208px;gap:8px;flex:1;min-height:0}.os{display:grid;grid-auto-rows:minmax(0,1fr);gap:5px;min-height:0}
 #dolp{position:relative;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1.5px #b8842e;background:#0c161e;min-height:0}.dol{position:absolute;left:50%;top:50%;height:100%;min-width:100%;transform:translate(-50%,-50%);object-fit:cover;cursor:grab;touch-action:none}
@@ -1295,7 +1296,7 @@ function dollStep(now){const h=$('dolp');if(!h)return;if(dol.c.parentNode!==h)h.
  dol.bg.visible=dol.st.visible=true;dol.st.position.set(P.x,P.y-.08,P.z);dol.st.scale.setScalar(pip?isMax(e)?1.5:.7:1);dol.bg.position.set(P.x-sin(sa)*3,cy-D*.03,P.z-cos(sa)*3);dol.bg.quaternion.copy(c.quaternion);dol.bg.scale.set((D+3)*.42,(D+3)*.52,1);
  if(!dol.rt){dol.rt=new T.WebGLRenderTarget(300,375,{samples:4});dol.rt.isXRRenderTarget=true;dol.rt.texture.colorSpace=T.SRGBColorSpace;dol.rt.texture.internalFormat='RGBA8'}
  R.shadowMap.autoUpdate=false;scene.background=null;R.setRenderTarget(dol.rt);R.render(scene,c);R.readRenderTargetPixels(dol.rt,0,0,300,375,dol.px);R.setRenderTarget(rt0);R.shadowMap.autoUpdate=al;scene.background=pr;dol.bg.visible=dol.st.visible=false;
- g.position.copy(sv.p);g.rotation.copy(sv.r);g.scale.copy(sv.s);g.visible=sv.v;if(id){o[k]=was;if(!pip)showGear()}if(!pip)orbit.visible=lvS(lookL)>3.7;
+ g.traverse(q=>q.layers.disable(1));g.position.copy(sv.p);g.rotation.copy(sv.r);g.scale.copy(sv.s);g.visible=sv.v;if(id){o[k]=was;if(!pip)showGear()}if(!pip)orbit.visible=lvS(lookL)>3.7;
  const s=dol.px,q=dol.im.data;for(let y=0;y<375;y++){const f=(374-y)*1200,t0=y*1200;q.set(s.subarray(f,f+1200),t0)}for(let i=3;i<q.length;i+=4)q[i]=255;dol.g.putImageData(dol.im,0,0)}
 /* ================= the items tab: everything you found and do not wear ================= */
 let itC='kl',itI='',newI=[];const ITC=[['kl','Kleding','#d8a848',SI.harnas],['wa','Wapens','#ff8a5a',WI.zwaard],['si','Sieraden','#c88af0',GI.ring],['pi','Pip','#8fe08a',SI.phelm],['ge','Stenen','#5ac8ff','<path d="M6 4h12l4 5-10 12L2 9z" fill="currentColor" fill-opacity=".4"/><path d="M2 9h20"/>'],['bag','Drank','#ff7a7a',EI.w],['loot','Buit','#cfe0ea','<path d="M9 3h6l-2 4c5 2 7 6 7 9 0 4-3 5-8 5s-8-1-8-5c0-3 2-7 7-9z" fill="currentColor"/>']],
