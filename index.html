@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Vonk platformgame</title>
 <meta name="claude:search" content="Vonk is a 3D open-world platform game for a phone held sideways, played with two thumbs or a keyboard. The player guides a small fluffy lantern moth through five lands of fire, water, earth, air and electricity, changes element at any moment, levels each element, spends skill points, collects crystals and beats a boss in every land. Dutch text, glowing storybook look. Also: 3D platformer, action adventure, mascot platformer, elemental game, mobile game.">
-<meta name="vonk-version" content="36">
+<meta name="vonk-version" content="37">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800;900&family=Grenze+Gotisch:wght@700;900&display=swap">
 <style>
@@ -59,7 +59,7 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
 #top span{display:flex;align-items:center;gap:5px;background:#0d3440a8;border-radius:22px;padding:0 13px 0 9px;height:44px}#top span svg{width:22px;height:22px}
 #top button{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:#0d3440b0;display:grid;place-items:center;padding:0}#top button svg{width:24px}
 #spb{position:absolute;left:44px;top:-2px;text-shadow:none;font-weight:900;font-style:normal;background:var(--coral);color:#33120b;border-radius:12px;min-width:22px;padding:0 6px;font-size:14px;line-height:22px;text-align:center}
-#top #dr{border:2px solid #e8c878;box-shadow:0 2px 10px #0005;background:linear-gradient(#17424ee0,#0a222cd8);width:auto;border-radius:22px;padding:0 15px 0 10px;display:flex;align-items:center;gap:7px;font-weight:800;font-size:17px}#top #dr span{display:block;background:none;padding:0;height:auto}#dr b{display:block;line-height:1.1;font-variant-numeric:tabular-nums}#dr .xb{height:5px;margin-top:3px;background:#fff6e244}#nb{background:var(--gold)}
+
 #nav{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#0d3440b8;border-radius:20px;padding:5px 14px 5px 9px;font-size:14px;white-space:nowrap}
 #nav svg{width:22px;height:22px}
 #boss{font-family:"Grenze Gotisch",Georgia,serif;letter-spacing:.02em;position:absolute;left:50%;top:44px;width:min(44cqw,360px);transform:translateX(-50%);text-align:center;font-size:22px;line-height:1;font-weight:900;color:#ffe9b0;text-shadow:0 2px 4px #0a1c24}
@@ -142,8 +142,8 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
 #bJ{--c:#f2b632;background:radial-gradient(circle at 50% 22%,#ffffff80 0 12%,transparent 34%),radial-gradient(circle at 50% 40%,#ffe08a,#f2b632 45%,#6a3c08)}
 #bU{border:0;box-shadow:0 0 0 3px #1a1208,0 0 0 6px var(--g1);font-family:"Grenze Gotisch",Georgia,serif;font-size:21px}
 #stick{border:0;background:radial-gradient(#0a1620a0 55%,#0a162060);box-shadow:0 0 0 2px #1a1208aa,0 0 0 4.500px #b8842ecc,0 0 0 5.500px #f7dc94aa}#knob{background:radial-gradient(circle at 40% 28%,#fff8e0,#d8b468 40%,#6a4a1c);box-shadow:0 0 0 2px #1a1208,0 3px 8px #000a}
-#me,#top #dr{border:0!important;background:linear-gradient(#263643f0,#0c151df0)!important;box-shadow:0 0 0 1.500px #1a1208,0 0 0 3.500px var(--g2),0 0 0 4.500px var(--g1),0 4px 12px #0008!important}
-#me{border-radius:34px 14px 14px 34px}#top #dr{border-radius:14px 22px 22px 14px;height:46px}
+#me{border:0!important;background:linear-gradient(#263643f0,#0c151df0)!important;box-shadow:0 0 0 1.500px #1a1208,0 0 0 3.500px var(--g2),0 0 0 4.500px var(--g1),0 4px 12px #0008!important}
+#me{border-radius:34px 14px 14px 34px}
 #lv{background:radial-gradient(#0c1720 58%,transparent 60%),conic-gradient(var(--c,#ffc64d) calc(var(--x,0)*360deg),#4a3a1e 0);box-shadow:0 0 0 2px #1a1208,0 0 0 3.500px var(--g1),0 0 14px color-mix(in srgb,var(--c,#ffc64d) 60%,transparent)}
 #nav,#hint{background:linear-gradient(90deg,transparent,#0a131bee 14%,#0a131bee 86%,transparent);border-radius:0;box-shadow:none;border-block:1px solid #c99a4a99;padding-inline:26px;color:var(--ink2)}
 #adv{background:linear-gradient(#263643f2,#0c151df2);border-radius:26px 12px 12px 26px;box-shadow:0 0 0 1.500px #1a1208,0 0 0 3px var(--g2);color:var(--ink2);font-size:14px}#adv b{font-size:16px}#adv.bad{background:linear-gradient(#8a2418f5,#3a0c0af5);box-shadow:0 0 0 1.500px #1a1208,0 0 0 3.500px var(--g1),0 0 16px #ff4a2a88}
@@ -174,11 +174,11 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
 .act svg{filter:drop-shadow(0 1px 2px #000c)}.act::after{background:conic-gradient(#060a1099 calc(var(--k,0)*360deg),transparent 0)}
 .act.d{background:radial-gradient(circle,color-mix(in srgb,var(--c,#ffc64d) 70%,transparent),color-mix(in srgb,var(--c,#ffc64d) 45%,transparent));box-shadow:0 0 0 2px #fff3c8,0 0 18px 4px color-mix(in srgb,var(--c,#ffc64d) 70%,transparent)}
 #stick{background:radial-gradient(#0a162018 50%,#0a162038);box-shadow:0 0 0 1.5px #f7dc9470}#knob{background:radial-gradient(circle at 40% 28%,#fff8e099,#d8b46866 45%,#6a4a1c55);box-shadow:0 0 0 1px #f7dc9488}
-#me,#top #dr{background:linear-gradient(90deg,#0a131b70,#0a131b30)!important;box-shadow:none!important}#me #lv{background:radial-gradient(#0c172070 58%,transparent 60%),conic-gradient(var(--c,#ffc64d) calc(var(--x,0)*360deg),#0006 0);box-shadow:none}#me b,#gl,#dr b{text-shadow:0 1px 3px #000,0 0 4px #000}
+#me{background:linear-gradient(90deg,#0a131b70,#0a131b30)!important;box-shadow:none!important}#me #lv{background:radial-gradient(#0c172070 58%,transparent 60%),conic-gradient(var(--c,#ffc64d) calc(var(--x,0)*360deg),#0006 0);box-shadow:none}#me b,#gl{text-shadow:0 1px 3px #000,0 0 4px #000}
 #lw{opacity:.88}#lb{background:#1a080a80}
 #nav,#hint{background:linear-gradient(90deg,transparent,#0a131b78 18%,#0a131b78 82%,transparent);border-color:#c99a4a55;text-shadow:0 1px 3px #000}
 #adv{background:#0c151d78;box-shadow:0 0 0 1px #f7dc9466;text-shadow:0 1px 3px #000}#adv.bad{background:#8a241888;box-shadow:0 0 0 1.5px #ffb09a99}
-#um{background:#0a131b55;box-shadow:0 0 0 1.5px #f7dc9488}#um i{opacity:.8}#dr .xb{background:#0007;box-shadow:none}
+#um{background:#0a131b55;box-shadow:0 0 0 1.5px #f7dc9488}#um i{opacity:.8}
 
 #mb .ms .rs{display:flex;gap:5px;width:100%;padding:0 3px;margin-top:5px}#mb .ms .rs button{flex:1;min-height:44px;margin:0;padding:0 2px}#mb .ms .rs button:disabled{background:#0a121a;color:#77705f;box-shadow:inset 0 0 0 1px #5a4a2a}
 /* money and shops */
@@ -257,7 +257,6 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
   <div id="boss" hidden><span id="bn"></span><i><u id="bh"></u></i></div>
   <div id="top">
     <button id="zm" aria-label="In- en uitzoomen"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6e2" stroke-width="2.4" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="7"/><path d="M16 16l5 5M7.500 10.500h6M10.500 7.500v6"/></svg></button>
-    <button id="dr" aria-label="Druppels tot je volgende skillpunt"><svg viewBox="0 0 24 24"><path d="M12 1c3 6 7 9 7 14a7 7 0 0 1-14 0c0-5 4-8 7-14z" fill="#ffc64d"/></svg><span><b id="nD"></b><i class="xb"><u id="nb"></u></i></span></button>
   </div>
   <button id="adv" hidden></button>
   <button id="shp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M4 10v10h16V10M3 9c0 3 4 3 4.500 0 .5 3 4 3 4.500 0 .5 3 4 3 4.500 0 .5 3 4.500 3 4.500 0M10 20v-6h4v6"/></svg>Winkel</button>
@@ -277,7 +276,7 @@ h1{margin:0;font-family:"Grenze Gotisch",Georgia,serif;font-weight:900;font-size
 <style>
 .tabs button{position:relative}mark{background:#d8432a;color:#fff;border-radius:6px;padding:0 6px;font-size:13px}
 #mb .ms button,#mb .nt button{border:0;min-height:34px;padding:4px 10px;border-radius:7px;background:linear-gradient(#ffeaa8,#e8a92e 48%,#a8641a);color:#2a1406;font-weight:900;font-size:14px;margin-top:2px}#mb .ms{gap:7px}#mb .ms div{gap:3px;padding:5px 4px}#mb .ms div>svg{width:26px;height:26px}#mb .ms em{font-style:normal;font-size:13px;color:#a49c88;line-height:34px}#mb .nt button{margin:0 0 0 8px}
-#tsp,#tnp,#tni,#tna{position:absolute;right:-5px;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#d8432a;color:#fff;box-shadow:0 0 0 1.500px #1a1208,0 0 0 2.500px #f7dc94;font:900 14px/22px "Alegreya Sans","Trebuchet MS",sans-serif;font-variant-numeric:lining-nums;text-align:center;z-index:1}#spb,#me,#dr,#mb{font-variant-numeric:lining-nums tabular-nums}
+#tsp,#tnp,#tni,#tna{position:absolute;right:-5px;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#d8432a;color:#fff;box-shadow:0 0 0 1.500px #1a1208,0 0 0 2.500px #f7dc94;font:900 14px/22px "Alegreya Sans","Trebuchet MS",sans-serif;font-variant-numeric:lining-nums;text-align:center;z-index:1}#spb,#me,#mb{font-variant-numeric:lining-nums tabular-nums}
 #ver{position:absolute;right:16px;bottom:10px;font-size:14px;text-shadow:0 1px 4px #0d3440}#upd{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:9;min-height:46px;padding:8px 22px;border-radius:10px;background:linear-gradient(#ffeaa8,#e8a92e);color:#2a1406;font-weight:900;font-size:17px;box-shadow:0 0 0 2px #1a1208,0 0 0 4px #f7dc94,0 4px 14px #000a}
 #turn{position:absolute;inset:0;background:#0d3440;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
 #turn h2{margin:0;font-weight:900;font-size:36px;line-height:1.05;color:#fff1cf}#turn p{margin:0 0 10px;font-size:17px;max-width:18em}
@@ -981,7 +980,7 @@ let hintT=0,banT=0;const say=(t,s=4.500)=>{$('hint').textContent=t;$('hint').cla
 const banner=(t,s,d=2.600)=>{const b=$('ban');b.textContent=t;const m=document.createElement('small');m.textContent=s;b.append(m);b.classList.add('on');banT=d};
 /* health: a bar in percent that slowly fills again when nobody hits you */
 let lifeWas='';const lifeHud=()=>{const p=clamp(P.hp/maxHp()*100,0,100),k=Math.ceil(p)+'|'+maxHp();if(k===lifeWas)return;lifeWas=k;$('lf').style.width=p+'%';$('lg').style.width=p+'%';$('lt').textContent=Math.ceil(p)+'%';$('lw').classList.toggle('low',p<=25);$('low').style.opacity=p<=25&&p>0?1:0},heal=n=>{P.hp=min(maxHp(),P.hp+n);lifeHud()};
-const hud=()=>{gearSum();petHud();showGear();if(P.hp>maxHp())P.hp=maxHp();const t=P.T[P.el];lifeHud();$('nD').textContent=nD+' / '+sneed(P.sc);{const a=P.sc?sneed(P.sc-1):0;$('nb').style.width=(nD-a)/(sneed(P.sc)-a)*100+'%'}{const g=P.G,ty=t.l>=MAXT?1:t.x/need(t.l),ge=g.l>=MAXG?1:g.x/gneed(g.l);$('rG').style.strokeDashoffset=100-100*ge;$('rT').style.strokeDashoffset=100-100*ty;$('lG').textContent=g.l;$('lT').textContent=t.l;$('lI').innerHTML=EI[P.el];$('lv').style.setProperty('--c',EC[P.el]);$('me').setAttribute('aria-label',`Level ${g.l}, ${EN[P.el]} level ${t.l}. Open het menu`)}$('fn').textContent=`${EN[P.el]} ${t.l>=MAXT?'max':t.x+' / '+need(t.l)}`;{const n=P.sp+P.np.length+P.ni.length+P.pet.sp+P.pet.np.length;$('spb').hidden=!n;$('spb').textContent=n}['bA','bB','bW'].forEach((b,i)=>{const p=i<2?POW[P.sl[P.el][i]]:wPow(wId());$(b).hidden=!p;if(!p)return;$(b).style.setProperty('--c',i<2?EC[P.el]:'#ffd87a');$(b).innerHTML=`<span>${p.i}${i<2?p.n:p.n.replace(/^(Getijden|Magma|Storm|Donder|Berg)/,'').replace(/^./,c=>c.toUpperCase())}</span>`;$(b).setAttribute('aria-label',p.n)})};
+const hud=()=>{gearSum();petHud();showGear();if(P.hp>maxHp())P.hp=maxHp();const t=P.T[P.el];lifeHud();{const g=P.G,ty=t.l>=MAXT?1:t.x/need(t.l),ge=g.l>=MAXG?1:g.x/gneed(g.l);$('rG').style.strokeDashoffset=100-100*ge;$('rT').style.strokeDashoffset=100-100*ty;$('lG').textContent=g.l;$('lT').textContent=t.l;$('lI').innerHTML=EI[P.el];$('lv').style.setProperty('--c',EC[P.el]);$('me').setAttribute('aria-label',`Level ${g.l}, ${EN[P.el]} level ${t.l}. Open het menu`)}$('fn').textContent=`${EN[P.el]} ${t.l>=MAXT?'max':t.x+' / '+need(t.l)}`;{const n=P.sp+P.np.length+P.ni.length+P.pet.sp+P.pet.np.length;$('spb').hidden=!n;$('spb').textContent=n}['bA','bB','bW'].forEach((b,i)=>{const p=i<2?POW[P.sl[P.el][i]]:wPow(wId());$(b).hidden=!p;if(!p)return;$(b).style.setProperty('--c',i<2?EC[P.el]:'#ffd87a');$(b).innerHTML=`<span>${p.i}${i<2?p.n:p.n.replace(/^(Getijden|Magma|Storm|Donder|Berg)/,'').replace(/^./,c=>c.toUpperCase())}</span>`;$(b).setAttribute('aria-label',p.n)})};
 const state=()=>({T:P.T,G:P.G,el:P.el,sl:P.sl,sk:P.sk,sp:P.sp,sc:P.sc,bag:P.bag,hp:P.hp,vis:P.vis,np:P.np,lv:2,own:P.own,ou:P.ou,po:P.po,gem:P.gem,gm:P.gm,vh:P.vh,eq:P.eq,te:P.te,ni:P.ni,pet:P.pet,v2:P.v2,st:P.st,ac:P.ac,an:P.an,loot:P.loot,geld:P.geld,pads:P.pads,wd,cp2,reg:REG.map(r=>({kr:r.kr,kills:r.kills,boss:r.boss===2?2:0})),nD,time,cp,finDone,litOn});
 const PROEF=/[?&]draak\b/.test(location.search);
 /* Progress is never thrown away. Saving starts after loading, there is a second copy, and an older tab can never overwrite further progress. */
@@ -1376,7 +1375,7 @@ const nl=(x,d=1)=>x.toFixed(d).replace('.',',');
 const SV={vl:n=>{const q=n+(P.el==='l'?1:0);return q+(q===1?' extra vleugelslag':' extra vleugelslagen')},kr:n=>`+${n*12}% schade`,ha:()=>maxHp()+' leven',sn:n=>`+${n*6}% snelheid`,he:n=>n?`${n*8}% minder wachten`:'Normale wachttijd',ma:n=>nl(2.4+n*1.3)+' m bereik'};
 /* drops buy skill points: 10, 50, 100, 160, 230 ... */
 const sneed=i=>10+35*i+5*i*i,spent=()=>Object.values(P.sk).reduce((a,b)=>a+b,0);
-function coin(){nD++;let got=0;while(nD>=sneed(P.sc)){P.sc++;P.sp++;got=1}if(got){banner('Skillpunt!','Tik op je druppels om het in te zetten',2.400);pulse();jingle([0,5,9,12,17]);ring(P.x,P.y,P.z,5,'#ffd36a',.7);save()}}
+function coin(){nD++;let got=0;while(nD>=sneed(P.sc)){P.sc++;P.sp++;got=1}if(got){banner('Skillpunt!','Zet het in bij Skills in het menu',2.400);pulse();jingle([0,5,9,12,17]);ring(P.x,P.y,P.z,5,'#ffd36a',.7);save()}}
 /* spider chart; the shape slides from its last position to the new one */
 const lastPts={};
 function radar(id,v,max,labels,cols,fill){const n=v.length,cx=110,cy=94,R0=62,p=(i,q)=>{const a=-PI/2+i/n*PI*2;return[cx+cos(a)*R0*q,cy+sin(a)*R0*q]},poly=f=>v.map((_,i)=>p(i,f(i)).map(x=>x.toFixed(1)).join()).join(' '),now=poly(i=>.08+.92*v[i]/max),was=lastPts[id]||now;lastPts[id]=now;
@@ -1423,7 +1422,7 @@ $('mb').onclick=e=>{if(mDrag>=7){mDrag=0;if(e.target.closest('.wz'))return}const
  else if(d.bag==='hart'){P.bag.hart--;heal(maxHp()*.15);jingle([0,4,7]);save()}
  else if(d.bag){P.bag[d.bag]--;closePick();const k=d.bag;if(k==='ster'){P.ster=9;jingle([0,7,12,19]);say('9 tellen onkwetsbaar!')}if(k==='reus'){P.reus=13;jingle([-12,-5,0]);say('Reuzevonk! Spring om de grond te laten beven.')}if(k==='zaad')addXp(400);if(k==='goud'){P.goud=120;jingle([12,16,19]);say('2 minuten lang is elke munt dubbel waard!')}if(k==='kracht'){P.kra=60;jingle([0,5,12]);say('1 minuut lang doe je 40% meer schade!')}if(k==='fenix'){heal(maxHp());gainUlt(100);jingle([0,4,7,12,16]);say('Je leven en je superpower zijn helemaal vol!')}save();hud();return}
  drawMenu()};
-$('nope').onclick=closePick;$('me').onclick=()=>{audio();openMenu('type')};$('dr').onclick=()=>{audio();who='v';openMenu('skill')};
+$('nope').onclick=closePick;$('me').onclick=()=>{audio();openMenu('type')};
 /* ================= Pip, the companion: one animal, five shapes, one life ================= */
 const PMAXG=100,DRL=30,PNM={v:'Vlamvos',w:'Bubbelrog',a:'Keischild',l:'Wolkuil',e:'Flitshagedis'};
 const SWORD='<path d="M20 3l-9 11M20 3l-5 1-8 9 3 3 9-8zM5 13l6 6M8 16l-4 4"/>',SHLD='<path d="M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z" fill="currentColor" fill-opacity=".35"/>';
